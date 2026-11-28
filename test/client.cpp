@@ -11,19 +11,20 @@ int main(){
     int fd=socket(AF_INET,SOCK_STREAM,0);
     sockaddr_in hostaddr{};
     hostaddr.sin_family=AF_INET;
-    hostaddr,sin_port=htons(12000);
-    inet_pton(AF_INET,host.c_str(),&hostaddr);
+    hostaddr.sin_port=htons(12000);
+    inet_pton(AF_INET,host.c_str(),&hostaddr.sin_addr);
     connect(fd,(sockaddr*)&hostaddr,sizeof(hostaddr));
     string mess="HELLO";
     ssize_t sendn=0;
-    while(sendn<mess.len()){
-        ssize_t m=send(fd,mess.c_str()+sendn,mess.len()-sendn,0);
+    while(sendn<(ssize_t)mess.size()){
+        ssize_t m=send(fd,mess.c_str()+sendn,mess.size()-sendn,0);
         if(m<=0) break;
         sendn+=m;
     }
-    if(sendn!=mess.len()){
+    if(sendn!=(ssize_t)mess.size()){
         exit(1);
     }
+    shutdown(fd,SHUT_WR);
     char buffer[2048];
     ssize_t total=0;
     while(true){
@@ -34,5 +35,6 @@ int main(){
     }
     cout.write(buffer,total);
     cout<<endl;
+    close(fd);
     return 0;
 }

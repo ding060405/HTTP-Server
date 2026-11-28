@@ -5,6 +5,7 @@
 #include<arpa/inet.h>
 #include<unistd.h>
 #include<string>
+#include<cstring>
 using namespace std;
 #define MAX_BACKLOG 128
 int main(){
@@ -39,6 +40,9 @@ int main(){
         cout.write(buffer,total);
         cout<<endl;
         cout<<"begin send"<<endl;
+        for(int i=0;i<total;i++){
+            buffer[i]=tolower(buffer[i]);
+        }
         ssize_t sendn=0;
         while(sendn<total){
             ssize_t m=send(confd,buffer+sendn,total-sendn,0);

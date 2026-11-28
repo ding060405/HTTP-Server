@@ -1,0 +1,27 @@
+# 编译产物
+build/
+*.o
+*.out
+*.a
+*.so
+
+# CMake 构建文件
+CMakeFiles/
+CMakeCache.txt
+cmake_install.cmake
+compile_commands.json
+
+# 调试文件
+*.dSYM/
+core
+core.*
+
+# IDE 本地配置
+.vscode/
+.idea/
+
+# 系统文件
+.DS_Store
+
+# 日志文件
+*.log
