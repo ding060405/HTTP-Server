@@ -22,6 +22,6 @@ class TCPServer{
         void acceptconn();
         string recvMess(int fd);
         void sendAll(int fd,string& mess);
-        string& handleMess(string &mess);
+        string handleMess(string &mess);
         void closeTCP();
 };

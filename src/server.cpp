@@ -15,6 +15,8 @@ TCPServer::TCPServer(int _domain,string _host,int _port):domain(_domain),host(_h
 void TCPServer:: init(){
     // creat socket
     welcomfd=socket(domain,SOCK_STREAM,0);
+    int op=1;
+    setsockopt(welcomfd,SOL_SOCKET,SO_REUSEADDR,&op,sizeof(op));
     if(welcomfd<0){
         perror("socket");
         exit(1);
@@ -31,11 +33,11 @@ void TCPServer:: init(){
         perror("bind");
         exit(1);
     }
+    cout<<"listening the port "<<port<<"......"<<endl;
+    listen(welcomfd,MAX_BACKLOG);
     return;
 }
 void TCPServer::acceptconn(){
-    cout<<"listening the port "<<port<<"......"<<endl;
-    listen(welcomfd,MAX_BACKLOG);
     while(true){
         sockaddr_in clientaddr{};
         socklen_t len=sizeof(clientaddr);
@@ -54,24 +56,26 @@ void TCPServer::acceptconn(){
     return ;
 }
 string TCPServer::recvMess(int connfd){
-    ssize_t total=0;
+    string mess;
     char buffer[2048];
     while(true){
-        ssize_t n=recv(connfd,buffer+total,sizeof(buffer)-total,0);
-        if(n>0){
-            total+=n;
-        }
-        else if(n==0){
+        if(mess.find("\r\n\r\n")!=string::npos){
             break;
         }
-        else{
+        ssize_t n=recv(connfd,buffer,sizeof(buffer),0);
+        if(n>0){
+            mess.append(buffer,n);
+        }
+        else if(n==0){
+            cout<<"HTTP request is not complete"<<endl;
+            exit(1);
+        }
+        else if(n<0){
             perror("recv");
             exit(1);
         }
     }
-
-    string res=string(buffer);
-    return res;
+    return mess;
 }
 void TCPServer::sendAll(int connfd,string& mess){
     ssize_t sendn=0;
@@ -88,11 +92,13 @@ void TCPServer::sendAll(int connfd,string& mess){
     }
     return;
 }
-string& TCPServer::handleMess(string &mess){
-    for(auto &c : mess){
-        c=tolower(c);
-    }
-    return mess;
+string TCPServer::handleMess(string &mess){
+   string retmess;
+   string statline="HTTP/1.1 200 ok\r\n";
+   string headline="Content-Type:text/plain\r\nContent-Length:5\r\nConnection:close\r\n";
+   string entline="\r\nHello";
+   retmess+=statline+headline+entline;
+   return retmess;
 }
 void TCPServer::closeTCP(){
     close(welcomfd);
