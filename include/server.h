@@ -1,4 +1,6 @@
 #pragma once
+#include "http_request.h"
+#include "http_response.h"
 #include<iostream>
 #include<netinet/in.h>
 #include<sys/socket.h>
@@ -20,8 +22,8 @@ class TCPServer{
         int welcomfd;
         void init();
         void acceptconn();
-        string recvMess(int fd);
-        void sendAll(int fd,string& mess);
-        string handleMess(string &mess);
+        bool recvRequest(int connfd,http_request &req);
+        bool sendAll(int fd,const string& mess);
+        string handleMess(http_request &req,http_response &res);
         void closeTCP();
 };
