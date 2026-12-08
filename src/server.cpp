@@ -1,13 +1,10 @@
 #include "server.h"
-#include "http_request.h"
-#include "http_response.h"
-#include "http_handler.h"
+#include"http_connection.h"
 #include<iostream>
 #include<cstdio>
 #include<cstring>
 #include<string>
 #include<cerrno>
-#include<string_view>
 using namespace std;
 //默认地址为127.0.0.0
 //默认端口为8080
@@ -41,17 +38,16 @@ void TCPServer:: init(){
         perror("bind");
         exit(1);
     }
-    cout<<"listening the port "<<port<<"......"<<endl;
     if(listen(welcomfd,MAX_BACKLOG)<0){
+        perror("listen");
         close(welcomfd);
-        return;
+        exit(1);
     }
+    cout<<"listening the port "<<port<<"......"<<endl;
     return;
 }
 void TCPServer::acceptconn(){
     while(true){
-        http_request req;
-        http_response res;
         sockaddr_in clientaddr{};
         socklen_t len=sizeof(clientaddr);
         int connfd=accept(welcomfd,(sockaddr*)&clientaddr,&len);
@@ -60,68 +56,16 @@ void TCPServer::acceptconn(){
             perror("accept");
             continue;
         }
-        if(!recvRequest(connfd,req)){
-            close(connfd);
+        http_connection hc(connfd);
+        if(!hc.Read()){
             continue;
         }
-        string resMess=handleMess(req,res);
-        if(!sendAll(connfd,resMess)){
-            close(connfd);
+        hc.Process();
+        if(!hc.Write()){
             continue;
         }
-        cout<<"\""<<resMess<<"\""<<"was sended"<<endl;
-        close(connfd);
     }
     return ;
-}
-bool TCPServer::recvRequest(int connfd,http_request &req){
-    char buffer[2048];
-    string mess;
-    
-    while(!req.isComplete()&&!req.isFailed()){
-        auto n=recv(connfd,buffer,sizeof(buffer),0);
-        if(n>0){
-            mess.append(buffer,n);
-            string_view view(mess);
-            req.parse(view);
-            size_t consumed=mess.size()-view.size();
-            mess.erase(0,consumed);
-        } 
-        else if(n==0){
-            if(req.isComplete()||req.isFailed()) break;
-            else return false;
-        }
-        else if(n<0){
-            if(errno==EINTR){
-                continue;
-            }
-            else return false;
-        }
-    }
-    if(req.isFailed()) return false;
-    return true;
-}
-bool TCPServer::sendAll(int connfd,const string& mess){
-    ssize_t sendn=0;
-    while(sendn<(ssize_t)mess.size()){
-        ssize_t m=send(connfd,mess.c_str()+sendn,mess.size()-sendn,MSG_NOSIGNAL);
-        if(m<0){
-            if(errno==EINTR) continue;
-            else return false;
-        }
-        if(m==0){
-            break;
-        }
-        if(m>0) sendn+=m;
-    }
-    if(sendn!=(ssize_t)mess.size()){
-        return false;   
-    }
-    return true;
-}
-string TCPServer::handleMess(http_request &req,http_response &res){
-    http_handler h;
-    return h.handlerRequest(req,res);
 }
 void TCPServer::closeTCP(){
     close(welcomfd);

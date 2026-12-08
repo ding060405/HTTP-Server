@@ -22,8 +22,5 @@ class TCPServer{
         int welcomfd;
         void init();
         void acceptconn();
-        bool recvRequest(int connfd,http_request &req);
-        bool sendAll(int fd,const string& mess);
-        string handleMess(http_request &req,http_response &res);
         void closeTCP();
 };
