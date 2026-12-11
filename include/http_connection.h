@@ -11,17 +11,32 @@
 #include<arpa/inet.h>
 #include<unistd.h>
 using namespace std;
+enum class IOResult{
+            ERROR,
+            AGAIN,
+            COMPLETE,
+            CLOSE,
+        };
+enum class connectionState{
+            READING,
+            PROCESSING,
+            WRITING,
+            COMPLETE,
+    };
 class http_connection{
     public:
         http_connection();
         http_connection(int connfd);
-        bool Read();
+        IOResult Read();
         void Process();
-        bool Write();
+        IOResult Write();
         bool Close();
+        void Reset();
+        bool isKeepAlive();
         ~http_connection();
         http_connection(const http_connection&) = delete;
         http_connection& operator=(const http_connection&) = delete;
+        connectionState getState();
     private:
         int fd;
         http_request req;
@@ -29,4 +44,7 @@ class http_connection{
         string readBuffer;
         string writeBuffer;
         size_t writeOffset;
+        bool keepAlive;
+        void setConnection();
+        connectionState state;
 };

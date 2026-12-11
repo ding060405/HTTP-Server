@@ -9,7 +9,7 @@
 using namespace std;
 class http_handler{
     public:
-        string handlerRequest(http_request &req,http_response &res);
+        void handlerRequest(http_request &req,http_response &res);
     private:
         void handleGet(http_request &req,http_response &res);
         void handlerr(http_response &res);

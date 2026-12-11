@@ -166,7 +166,7 @@ bool http_request::validateMethod(string_view md){
     return tmd=="GET"||tmd=="POST"||tmd=="HEAD"||tmd=="DELETE"||tmd=="PUT";
 }
 bool http_request::validateVersion(string_view v){
-    if(v=="HTTP/1.1") return true;
+    if(v=="HTTP/1.1"||v=="HTTP/1.0") return true;
     else return false;
 }
 //void http_request::validateHeaders(string_view &head){}
@@ -201,4 +201,33 @@ bool http_request::isComplete(){
 bool http_request::isFailed(){
     if(state==State::FAILED) return true;
     else return false;
+}
+bool http_request::isKeep_alive(){
+    bool keep=false;
+    auto it=headers.find("connection");
+    if(it!=headers.end()){
+        auto &[key,value]=*it;
+        for(auto v:value){
+            transform(v.begin(),v.end(),v.begin(),[](unsigned char c){
+                return tolower(c);
+            });
+            string_view view(v);
+            while(!view.empty()){
+                auto pos=view.find(",");
+                string_view temp=view.substr(0,pos);
+                auto first=temp.find_first_not_of(" \t");
+                auto last=temp.find_last_not_of(" \t");
+                if(first!=string_view::npos&&last!=string_view::npos){
+                    temp=temp.substr(first,last-first+1);
+                    if(temp=="close") return false;
+                    if(temp=="keep-alive") keep=true;
+                }
+                if(pos==string_view::npos) break;
+                view.remove_prefix(pos+1);
+            }
+        }
+    }
+    if(version=="HTTP/1.1") return true;
+    if(version=="HTTP/1.0") return keep;
+    return false;
 }

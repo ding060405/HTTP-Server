@@ -16,6 +16,7 @@ class http_request{
         void reset();
         bool isComplete();
         bool isFailed();
+        bool isKeep_alive();
     private:
         string method;
         string path;

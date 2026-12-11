@@ -1,6 +1,7 @@
 #pragma once
 #include "http_request.h"
 #include "http_response.h"
+#include"http_connection.h"
 #include<iostream>
 #include<netinet/in.h>
 #include<sys/socket.h>
@@ -8,6 +9,7 @@
 #include<arpa/inet.h>
 #include<unistd.h>
 #include<string>
+#include<unordered_map>
 using namespace std;
 #define MAX_BACKLOG 128
 class TCPServer{
@@ -23,4 +25,6 @@ class TCPServer{
         void init();
         void acceptconn();
         void closeTCP();
+        unordered_map<int,http_connection> connections;
+        void Process();
 };

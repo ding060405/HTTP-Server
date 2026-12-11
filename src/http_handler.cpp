@@ -15,8 +15,7 @@ using namespace std;
 #define METHOD -3
 #define PATH -2
 #define NOTALLOWFILE -1
-string http_handler::handlerRequest(http_request &req,http_response &res){
-    res.reset();
+void http_handler::handlerRequest(http_request &req,http_response &res){
     err=0;
     string &m=req.getMethod();
     if(m=="GET"){
@@ -26,8 +25,7 @@ string http_handler::handlerRequest(http_request &req,http_response &res){
         err=METHOD;
         handlerr(res);
     }
-    string seg=res.serialize();
-    return seg;
+    return;
 }
 void http_handler::handleGet(http_request &req,http_response &res){
     string content;
@@ -50,7 +48,7 @@ void http_handler::handleGet(http_request &req,http_response &res){
     res.setBody(content);
     res.setHeader("content-length",{to_string(content.size())});
     res.setHeader("content-type",{mime});
-    res.setHeader("connection",{"close"});
+    return;
 }
 void http_handler::handlerr(http_response &res){
     switch(err){
@@ -61,7 +59,6 @@ void http_handler::handlerr(http_response &res){
                 res.setBody(temp);
                 res.addHeader("content-length",{to_string(temp.size())});
                 res.addHeader("content-type",{"text/plain"});
-                res.addHeader("connection",{"close"});
                 break;
             }
         case ENOENT:
@@ -71,7 +68,6 @@ void http_handler::handlerr(http_response &res){
                 res.setBody("Not Found");
                 res.addHeader("content-length",{to_string(9)});
                 res.addHeader("content-type",{"text/plain"});
-                res.addHeader("connection",{"close"});
                 break;
             }
             case EACCES:
@@ -84,7 +80,6 @@ void http_handler::handlerr(http_response &res){
                     res.setBody("Forbidden");
                     res.addHeader("content-length",{to_string(9)});
                     res.addHeader("content-type",{"text/plain"});
-                    res.addHeader("connection",{"close"});
                     break;
                 }
             case EMFILE:
@@ -95,7 +90,6 @@ void http_handler::handlerr(http_response &res){
                     res.setBody(temp);
                     res.addHeader("content-length",{to_string(temp.size())});
                     res.addHeader("content-type",{"text/plain"});
-                    res.addHeader("connection",{"close"});
                     break;
                 }
             default:{
@@ -104,7 +98,6 @@ void http_handler::handlerr(http_response &res){
                     res.setBody(temp);
                     res.addHeader("content-length",{to_string(temp.size())});
                     res.addHeader("content-type",{"text/plain"});
-                    res.addHeader("connection",{"close"});
                     break;
             }
     }
